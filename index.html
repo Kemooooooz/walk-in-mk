@@ -20,7 +20,7 @@
 @media (max-width:1023px){:root{--u:calc(100vw / 1000)}}
 @media (max-width:767px){:root{--u:calc(100vw / 420)}}
 *{box-sizing:border-box;margin:0;padding:0}
-html{background:var(--navy-d)}
+html{background:var(--navy-d);scroll-padding-top:calc(104 * var(--u))}
 html.lenis,html.lenis body{height:auto}
 .lenis.lenis-smooth{scroll-behavior:auto!important}
 body{background:var(--navy-d);color:var(--ink);font-family:'Readex Pro',system-ui,sans-serif;font-weight:400;-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -240,7 +240,7 @@ img{display:block}
 /* ---------- MK Travel content layer ---------- */
 .services{grid-template-columns:repeat(2,1fr);gap:calc(34 * var(--u)) calc(44 * var(--u));padding:calc(122 * var(--u)) calc(60 * var(--u)) calc(30 * var(--u))}
 .story>div:first-child{align-self:center}
-#services,#story,#pricesTrack{scroll-margin-top:calc(90 * var(--u))}
+#services,#story,#pricesTrack{scroll-margin-top:calc(104 * var(--u))}
 .svc-head{grid-column:1/-1;margin-bottom:calc(16 * var(--u))}
 .svc-head .h{font-size:calc(48 * var(--u));margin-top:calc(16 * var(--u))}
 .card{border-top:1px solid rgba(10,27,46,.16);padding-top:calc(20 * var(--u));margin-bottom:0}
@@ -254,6 +254,9 @@ img{display:block}
 .card .pr .note{display:block;font-size:calc(13 * var(--u));color:#6B7684;margin-top:calc(5 * var(--u))}
 .card .cta{display:inline-block;margin-top:calc(16 * var(--u));font-size:calc(14 * var(--u));font-weight:600;color:var(--ink);border-bottom:1px solid rgba(169,133,58,.7);padding-bottom:calc(3 * var(--u))}
 .calc{display:none}
+.receipt{clip-path:none!important;transform:none!important}
+.sign .row{justify-content:flex-start;padding-inline-start:7%;padding-inline-end:0}
+@media (max-width:767px){.sign .row{justify-content:flex-start;padding-inline-start:26%;padding-inline-end:0}}
 .paper{margin-top:0}
 .prices{position:relative;height:auto;min-height:calc(var(--vh) * .60);overflow:visible;padding-bottom:calc(70 * var(--u))}
 .prices .calcs{margin-top:calc(56 * var(--u))}
@@ -269,6 +272,10 @@ img{display:block}
   .card h3{font-size:calc(30 * var(--u))}
 }
 @media (max-width:767px){
+  .receipt{clip-path:none!important;transform:none!important}
+  .calcs{gap:calc(30 * var(--u));margin-top:calc(26 * var(--u))}
+  .col{width:100%;justify-self:stretch}
+  .prices{padding-bottom:calc(54 * var(--u))}
   .services{grid-template-columns:1fr;padding:calc(96 * var(--u)) calc(24 * var(--u)) 0;gap:calc(26 * var(--u))}
   .svc-head .h{font-size:calc(32 * var(--u))}
   .card h3{font-size:calc(23 * var(--u))}
@@ -295,7 +302,7 @@ img{display:block}
 
     <div class="sign" id="sign">
       <div class="board"></div><div class="wash"></div><div class="spill"></div>
-      <div class="row"><img class="mk" src="https://kemooooooz.github.io/walk-in-office/mk.png" alt="شعار MK"><span class="letters" id="letters" dir="ltr">TRAVEL</span></div>
+      <div class="row" dir="ltr"><img class="mk" src="https://kemooooooz.github.io/walk-in-office/mk.png" alt="شعار MK"><span class="letters" id="letters" dir="ltr">TRAVEL</span></div>
     </div>
 
     <div class="tag ld d1"><b>MK Travel</b><span>— نسخة تجريبية · فيديو المكان مؤقت</span></div>
@@ -594,11 +601,13 @@ document.querySelectorAll('.rv').forEach(el => io.observe(el));
 
 /* ---------- smooth scroll ---------- */
 const lenis = new Lenis({ lerp: .1, wheelMultiplier: 1, smoothWheel: true, autoRaf: false });
+const navH = () => { const n = $('nav'); return (n ? n.offsetHeight : 76) + Math.round(18 * (innerWidth / 1440)); };
 function targetY(hash) {
+  const off = navH();
   if (hash === '#top') return 0;
-  if (hash === '#prices') return pricesTop + PRINT;
-  if (hash === '#story') return storyTop;
-  const el = document.querySelector(hash); return el ? docTop(el) - (isMobile() ? 60 : 0) : 0;
+  if (hash === '#prices') return Math.max(0, pricesTop + PRINT - off);
+  if (hash === '#story') return Math.max(0, storyTop - off);
+  const el = document.querySelector(hash); return el ? Math.max(0, docTop(el) - off) : 0;
 }
 document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => {
   e.preventDefault(); const h = a.getAttribute('href');
